@@ -7,17 +7,21 @@ import java.util.List;
 
 public class BookingDAO
 {
-	public void saveBooking(ServiceBooking booking) throws SQLException // to save a booking
+	// Saves a new booking to the database
+	public void saveBooking(ServiceBooking booking) throws SQLException
 	{
+		// SQL statement with placeholders for booking information
 		String sql = "INSERT INTO service_booking "
 				+ "(customer_id, customer_name, phone_number, "
 				+ "vehicle_registration, vehicle_model, service_type, "
 				+ "appointment_date, appointment_time) "
 				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
+		// Opens database connection and closes resources automatically
 		try(Connection conn = DBConnection.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql))
 		{
+			// Sets values for each SQL placeholder
 			ps.setString(1, booking.getCustomerId());
 			ps.setString(2, booking.getCustomerName());
 			ps.setString(3, booking.getPhoneNumber());
@@ -27,22 +31,29 @@ public class BookingDAO
 			ps.setDate(7, Date.valueOf(booking.getAppointmentDate()));
 			ps.setString(8, booking.getAppointmentTime());
 
+			// Executes INSERT to save the booking
 			ps.executeUpdate();
 		}
 	}
 
-	public List<ServiceBooking> getBookings() throws SQLException // to retrieve saved bookings
+	// Retrieves all saved bookings from the database
+	public List<ServiceBooking> getBookings() throws SQLException
 	{
+		// List to store retrieved bookings
 		List<ServiceBooking> bookings = new ArrayList<>();
 
+		// Gets bookings ordered by newest booking ID
 		String sql = "SELECT * FROM service_booking ORDER BY booking_id DESC";
-		
+
+		// Opens connection and executes SELECT
 		try(Connection conn = DBConnection.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				ResultSet rs = ps.executeQuery())
 		{
+			// Loops through each database record
 			while(rs.next())
 			{
+				// Creates a ServiceBooking object from each record
 				bookings.add(new ServiceBooking(
 						rs.getInt("booking_id"),
 						rs.getString("customer_id"),
@@ -57,6 +68,7 @@ public class BookingDAO
 			}
 		}
 
+		// Returns the bookings to be displayed
 		return bookings;
 	}
 }
